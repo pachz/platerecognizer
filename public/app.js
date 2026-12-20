@@ -9,6 +9,16 @@ const SAMPLES = [
   { id: "ford-taunus", src: "/images/08-ford-taunus.jpg", title: "Ford Taunus", place: "Hamburg" },
   { id: "singapore-focus", src: "/images/09-singapore-focus.jpg", title: "Ford Focus", place: "Singapore" },
   { id: "camaro-dubai", src: "/images/10-camaro-dubai.jpg", title: "Camaro ZL1", place: "Dubai" },
+  { id: "amg-kuwait", src: "/images/11-amg-kuwait.jpg", title: "AMG SL 500", place: "Kuwait · EU-style" },
+  { id: "i10-kuwait", src: "/images/12-i10-kuwait.jpg", title: "Hyundai i10", place: "Kuwait City" },
+  { id: "jeep-kuwait", src: "/images/13-jeep-kuwait.jpg", title: "Jeep Cherokee", place: "Kuwait" },
+  { id: "ktm-kuwait", src: "/images/14-ktm-kuwait.jpg", title: "KTM X-Bow", place: "Kuwait plate" },
+  { id: "mazda-kuwait", src: "/images/15-mazda-kuwait.jpg", title: "Mazda 3", place: "Kuwait" },
+  { id: "mercedes-kuwait", src: "/images/16-mercedes-kuwait.jpg", title: "Mercedes W202", place: "Kuwait" },
+  { id: "mazda-private-kuwait", src: "/images/17-mazda-private-kuwait.jpg", title: "Mazda 626", place: "Kuwait · private" },
+  { id: "sedan-kuwait", src: "/images/18-sedan-kuwait.jpg", title: "Rear plate", place: "Kuwait" },
+  { id: "pontiac-kuwait", src: "/images/19-pontiac-kuwait.jpg", title: "Pontiac GTO", place: "Kuwait City" },
+  { id: "gmc-kuwait", src: "/images/20-gmc-kuwait.jpg", title: "GMC pickup", place: "Kuwait City" },
 ];
 
 const gallery = document.querySelector("#gallery");
@@ -23,6 +33,7 @@ const cache = new Map();
 
 renderGallery();
 
+document.querySelector("#lockBtn").addEventListener("click", lockApp);
 document.querySelector("#closeSheet").addEventListener("click", closeSheet);
 document.querySelector("#sheetBackdrop").addEventListener("click", closeSheet);
 document.addEventListener("keydown", (event) => {
@@ -81,6 +92,10 @@ async function openSample(imageId) {
       body: JSON.stringify({ imageId }),
     });
     const payload = await response.json();
+    if (response.status === 401) {
+      window.location.replace("/login");
+      return;
+    }
     if (!response.ok) {
       throw new Error(payload.error || "Recognition failed");
     }
@@ -170,6 +185,11 @@ function closeSheet() {
   sheet.hidden = true;
   sheet.dataset.imageId = "";
   document.body.style.overflow = "";
+}
+
+async function lockApp() {
+  await fetch("/api/logout", { method: "POST" });
+  window.location.replace("/login");
 }
 
 function escapeHtml(value) {

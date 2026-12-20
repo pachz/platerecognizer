@@ -63,10 +63,34 @@ h1 {
   font-size: clamp(1.6rem, 4vw, 2.4rem);
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .hint {
   margin: 0;
   color: var(--muted);
   font-size: 0.92rem;
+}
+
+.lock-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: #221f1b;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.lock-btn:hover,
+.lock-btn:focus-visible {
+  border-color: var(--amber);
+  outline: none;
 }
 
 .gallery {

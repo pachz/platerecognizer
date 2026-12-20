@@ -5,20 +5,20 @@ Tap a vehicle photo, send it to the Plate Recognizer Snapshot API, and show the 
 ## Run
 
 ```bash
-cp .env.example .env   # then paste your Snapshot Cloud token
+cp .env.example .env   # then paste your Snapshot Cloud token and set GATE_PASSWORD
 npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Tap any of the 10 sample images.
+Open [http://localhost:3000](http://localhost:3000). Enter the gate password from `GATE_PASSWORD`, then tap any of the 20 sample images.
 
-The API token stays on the server. The browser only talks to `/api/recognize`.
+The API token and gate password stay on the server. Unauthenticated requests cannot load the gallery, photos, or `/api/recognize`.
 
 ## What it does
 
-1. Shows 10 sample vehicle photos.
+1. Shows 20 sample vehicle photos, including 10 Kuwaiti plates.
 2. On tap, uploads the photo to `POST https://api.platerecognizer.com/v1/plate-reader/`.
 3. Draws plate boxes and lists plate text, confidence, region, and vehicle type.
 
 ## Sample images
 
-Photos come from Plate Recognizer sample assets, Pexels, and Wikimedia Commons. They are included only for this local proof of concept.
+Photos come from Plate Recognizer sample assets, Pexels, and Wikimedia Commons. The Kuwaiti samples are freely licensed vehicle photos with readable plates. They are included only for this local proof of concept.

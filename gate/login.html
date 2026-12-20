@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Unlock · Plate Recognizer</title>
+    <style>
+      :root {
+        --bg: #12110f;
+        --bg-elev: #1c1a17;
+        --ink: #f4efe6;
+        --muted: #b7aea0;
+        --line: #3a342c;
+        --amber: #f0b429;
+        --amber-ink: #1a1406;
+        --bad: #ff8d7a;
+        --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at top, #2a241c 0%, transparent 42%),
+          var(--bg);
+        color: var(--ink);
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+      }
+
+      .gate {
+        width: min(420px, 100%);
+        background: var(--bg-elev);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 28px 24px 24px;
+        box-shadow: var(--shadow);
+      }
+
+      .eyebrow {
+        margin: 0 0 8px;
+        color: var(--amber);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-size: 0.72rem;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.7rem;
+        font-weight: 650;
+        letter-spacing: -0.03em;
+      }
+
+      .hint {
+        margin: 0 0 22px;
+        color: var(--muted);
+        font-size: 0.94rem;
+        line-height: 1.45;
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      input {
+        width: 100%;
+        appearance: none;
+        border: 1px solid var(--line);
+        background: #141210;
+        color: var(--ink);
+        border-radius: 14px;
+        padding: 14px 14px;
+        font: inherit;
+        font-size: 1.05rem;
+        letter-spacing: 0.08em;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(240, 180, 41, 0.18);
+      }
+
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 14px;
+        background: var(--amber);
+        color: var(--amber-ink);
+        font: inherit;
+        font-weight: 700;
+        padding: 13px 16px;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .error {
+        min-height: 1.2em;
+        margin: 0;
+        color: var(--bad);
+        font-size: 0.88rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="gate">
+      <p class="eyebrow">Private preview</p>
+      <h1>Enter the password</h1>
+      <p class="hint">This Plate Recognizer PoC is locked. The gallery, photos, and API stay closed until you unlock it.</p>
+      <form id="gateForm">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" autofocus required />
+        <p class="error" id="error" role="alert"></p>
+        <button type="submit" id="submit">Unlock</button>
+      </form>
+    </main>
+    <script>
+      const form = document.querySelector("#gateForm");
+      const password = document.querySelector("#password");
+      const error = document.querySelector("#error");
+      const submit = document.querySelector("#submit");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        error.textContent = "";
+        submit.disabled = true;
+        try {
+          const response = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password: password.value }),
+          });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok) {
+            throw new Error(payload.error || "Could not unlock");
+          }
+          window.location.replace("/");
+        } catch (err) {
+          error.textContent = err.message;
+          password.select();
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
