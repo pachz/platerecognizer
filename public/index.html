@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Plate Recognizer PoC</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Snapshot Cloud proof of concept</p>
+        <h1>Tap a photo to read the plate</h1>
+      </div>
+      <p class="hint">10 sample images · results stay on this page</p>
+    </header>
+
+    <main>
+      <section class="gallery" id="gallery" aria-label="Sample vehicle photos"></section>
+    </main>
+
+    <div class="sheet" id="sheet" hidden>
+      <button class="sheet-backdrop" id="sheetBackdrop" aria-label="Close result"></button>
+      <article class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <header class="sheet-header">
+          <div>
+            <p class="eyebrow" id="sheetKicker">Recognition</p>
+            <h2 id="sheetTitle">Reading plate…</h2>
+          </div>
+          <button class="icon-btn" id="closeSheet" aria-label="Close">✕</button>
+        </header>
+
+        <div class="preview">
+          <img id="previewImage" alt="" />
+          <div class="boxes" id="boxes"></div>
+          <div class="preview-status" id="previewStatus">Calling Plate Recognizer…</div>
+        </div>
+
+        <div class="results" id="results"></div>
+      </article>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
