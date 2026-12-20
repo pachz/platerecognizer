@@ -99,6 +99,37 @@ h1 {
   gap: 12px;
 }
 
+.gallery-heading,
+.gallery-separator {
+  grid-column: 1 / -1;
+}
+
+.gallery-heading {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  color: var(--amber);
+  letter-spacing: 0.04em;
+}
+
+.gallery-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gallery-separator::before,
+.gallery-separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
 .card {
   appearance: none;
   border: 1px solid var(--line);

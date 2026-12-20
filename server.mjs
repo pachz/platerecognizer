@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "public");
 const IMAGE_DIR = path.join(PUBLIC_DIR, "images");
+const CLIENT_IMAGE_DIR = path.join(PUBLIC_DIR, "client-image");
 const LOGIN_PAGE = path.join(__dirname, "gate", "login.html");
 
 loadEnv(path.join(__dirname, ".env"));
@@ -22,26 +23,37 @@ const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_ATTEMPTS = 8;
 
 const IMAGES = {
-  "mercedes-uk": "01-mercedes-uk.jpg",
-  "rolls-royce": "02-rolls-royce.jpg",
-  "parking-lot": "03-parking-lot.jpg",
-  "two-vans": "04-two-vans.jpg",
-  "toyota-86": "05-toyota-86.jpg",
-  "bmw-new-york": "06-bmw-new-york.jpg",
-  "dutch-police": "07-dutch-police.jpg",
-  "ford-taunus": "08-ford-taunus.jpg",
-  "singapore-focus": "09-singapore-focus.jpg",
-  "camaro-dubai": "10-camaro-dubai.jpg",
-  "amg-kuwait": "11-amg-kuwait.jpg",
-  "i10-kuwait": "12-i10-kuwait.jpg",
-  "jeep-kuwait": "13-jeep-kuwait.jpg",
-  "ktm-kuwait": "14-ktm-kuwait.jpg",
-  "mazda-kuwait": "15-mazda-kuwait.jpg",
-  "mercedes-kuwait": "16-mercedes-kuwait.jpg",
-  "mazda-private-kuwait": "17-mazda-private-kuwait.jpg",
-  "sedan-kuwait": "18-sedan-kuwait.jpg",
-  "pontiac-kuwait": "19-pontiac-kuwait.jpg",
-  "gmc-kuwait": "20-gmc-kuwait.jpg",
+  "mercedes-uk": path.join("images", "01-mercedes-uk.jpg"),
+  "rolls-royce": path.join("images", "02-rolls-royce.jpg"),
+  "parking-lot": path.join("images", "03-parking-lot.jpg"),
+  "two-vans": path.join("images", "04-two-vans.jpg"),
+  "toyota-86": path.join("images", "05-toyota-86.jpg"),
+  "bmw-new-york": path.join("images", "06-bmw-new-york.jpg"),
+  "dutch-police": path.join("images", "07-dutch-police.jpg"),
+  "ford-taunus": path.join("images", "08-ford-taunus.jpg"),
+  "singapore-focus": path.join("images", "09-singapore-focus.jpg"),
+  "camaro-dubai": path.join("images", "10-camaro-dubai.jpg"),
+  "amg-kuwait": path.join("images", "11-amg-kuwait.jpg"),
+  "i10-kuwait": path.join("images", "12-i10-kuwait.jpg"),
+  "jeep-kuwait": path.join("images", "13-jeep-kuwait.jpg"),
+  "ktm-kuwait": path.join("images", "14-ktm-kuwait.jpg"),
+  "mazda-kuwait": path.join("images", "15-mazda-kuwait.jpg"),
+  "mercedes-kuwait": path.join("images", "16-mercedes-kuwait.jpg"),
+  "mazda-private-kuwait": path.join("images", "17-mazda-private-kuwait.jpg"),
+  "sedan-kuwait": path.join("images", "18-sedan-kuwait.jpg"),
+  "pontiac-kuwait": path.join("images", "19-pontiac-kuwait.jpg"),
+  "gmc-kuwait": path.join("images", "20-gmc-kuwait.jpg"),
+  "client-100621-29a398c2": path.join("client-image", "100621_29a398c2.jpg"),
+  "client-100621-3f836743": path.join("client-image", "100621_3f836743.jpg"),
+  "client-100621-47dd975d": path.join("client-image", "100621_47dd975d.jpg"),
+  "client-100621-6383b9e1": path.join("client-image", "100621_6383b9e1.jpg"),
+  "client-100621-669eb065": path.join("client-image", "100621_669eb065.jpg"),
+  "client-100621-f4433977": path.join("client-image", "100621_f4433977.jpg"),
+  "client-100657-59243ef1": path.join("client-image", "100657_59243ef1.jpg"),
+  "client-100657-570dc75c": path.join("client-image", "100657_570dc75c.jpg"),
+  "client-100657-9e42c138": path.join("client-image", "100657_9e42c138.jpg"),
+  "client-100657-7494b0d9": path.join("client-image", "100657_7494b0d9.jpg"),
+  "client-100657-6c45121a": path.join("client-image", "100657_6c45121a.jpg"),
 };
 
 const MIME = {
@@ -166,14 +178,20 @@ function handleLogout(req, res) {
 async function handleRecognize(req, res) {
   const body = await readJson(req);
   const imageId = typeof body?.imageId === "string" ? body.imageId : "";
-  const filename = IMAGES[imageId];
+  const relativePath = IMAGES[imageId];
 
-  if (!filename) {
+  if (!relativePath) {
     sendJson(res, 400, { error: "Unknown image" });
     return;
   }
 
-  const filePath = path.join(IMAGE_DIR, filename);
+  const filePath = path.normalize(path.join(PUBLIC_DIR, relativePath));
+  if (!filePath.startsWith(IMAGE_DIR + path.sep) && !filePath.startsWith(CLIENT_IMAGE_DIR + path.sep)) {
+    sendJson(res, 400, { error: "Unknown image" });
+    return;
+  }
+
+  const filename = path.basename(filePath);
   const bytes = await readFile(filePath);
   const form = new FormData();
   form.append("upload", new Blob([bytes], { type: "image/jpeg" }), filename);

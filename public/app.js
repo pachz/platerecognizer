@@ -1,3 +1,17 @@
+const CLIENT_SAMPLES = [
+  { id: "client-100621-29a398c2", src: "/client-image/100621_29a398c2.jpg", title: "Jaguar XE", place: "Client photo · Kuwait" },
+  { id: "client-100621-3f836743", src: "/client-image/100621_3f836743.jpg", title: "Chevrolet Captiva", place: "Client photo · Kuwait" },
+  { id: "client-100621-47dd975d", src: "/client-image/100621_47dd975d.jpg", title: "Porsche Cayenne", place: "Client photo · Kuwait" },
+  { id: "client-100621-6383b9e1", src: "/client-image/100621_6383b9e1.jpg", title: "Ford F-150", place: "Client photo · Kuwait" },
+  { id: "client-100621-669eb065", src: "/client-image/100621_669eb065.jpg", title: "GMC Sierra", place: "Client photo · Kuwait" },
+  { id: "client-100621-f4433977", src: "/client-image/100621_f4433977.jpg", title: "Ram 1500", place: "Client photo · Kuwait" },
+  { id: "client-100657-59243ef1", src: "/client-image/100657_59243ef1.jpg", title: "Mercedes GLC", place: "Client photo · night" },
+  { id: "client-100657-570dc75c", src: "/client-image/100657_570dc75c.jpg", title: "Genesis GV70", place: "Client photo · Kuwait" },
+  { id: "client-100657-9e42c138", src: "/client-image/100657_9e42c138.jpg", title: "Ram 2500", place: "Client photo · night" },
+  { id: "client-100657-7494b0d9", src: "/client-image/100657_7494b0d9.jpg", title: "Mercedes E-Class", place: "Client photo · Kuwait" },
+  { id: "client-100657-6c45121a", src: "/client-image/100657_6c45121a.jpg", title: "Chevrolet Silverado", place: "Client photo · Kuwait" },
+];
+
 const SAMPLES = [
   { id: "mercedes-uk", src: "/images/01-mercedes-uk.jpg", title: "Mercedes ML", place: "United Kingdom" },
   { id: "rolls-royce", src: "/images/02-rolls-royce.jpg", title: "Rolls-Royce", place: "Street scene" },
@@ -44,9 +58,8 @@ window.addEventListener("resize", () => {
   if (current && cache.has(current)) drawBoxes(cache.get(current));
 });
 
-function renderGallery() {
-  gallery.innerHTML = SAMPLES.map(
-    (sample) => `
+function renderCard(sample) {
+  return `
       <button class="card" type="button" data-id="${sample.id}">
         <img src="${sample.src}" alt="${sample.title}" />
         <div class="card-meta">
@@ -57,16 +70,28 @@ function renderGallery() {
           <span class="plate-chip" data-chip="${sample.id}">Tap to read</span>
         </div>
       </button>
-    `,
-  ).join("");
+    `;
+}
+
+function renderGallery() {
+  gallery.innerHTML = [
+    `<h2 class="gallery-heading">Client photos</h2>`,
+    ...CLIENT_SAMPLES.map(renderCard),
+    `<div class="gallery-separator" role="separator"><span>Sample photos</span></div>`,
+    ...SAMPLES.map(renderCard),
+  ].join("");
 
   gallery.querySelectorAll(".card").forEach((card) => {
     card.addEventListener("click", () => openSample(card.dataset.id));
   });
 }
 
+function findSample(imageId) {
+  return CLIENT_SAMPLES.find((item) => item.id === imageId) || SAMPLES.find((item) => item.id === imageId);
+}
+
 async function openSample(imageId) {
-  const sample = SAMPLES.find((item) => item.id === imageId);
+  const sample = findSample(imageId);
   if (!sample) return;
 
   sheet.hidden = false;
